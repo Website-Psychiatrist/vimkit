@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Website-Psychiatrist/vimkit/schema/keymap.schema.json",
-  "title": "vimkit keymap (language-neutral, draft v0)",
+  "title": "vimkit keymap (language-neutral, tracks vimkit-react 0.3)",
   "description": "Data half of a vimkit keymap. Handlers (run) are never in the file: the host binds them by `command`.",
   "type": "object",
   "required": ["version", "modes", "bindings"],
@@ -28,7 +28,7 @@
     "chord": {
       "type": "string",
       "pattern": "^(?:(?:ctrl|alt|shift|meta)\\+)*[^\\s+]+$|^(?:(?:ctrl|alt|shift|meta)\\+)*\\+$",
-      "description": "One key with optional modifiers, lowercase: 'j', 'shift+g', 'ctrl+d', 'escape', 'enter', 'arrowleft', '?'. Letter case is not significant ('J' == 'j'); use shift+ for shifted letters."
+      "description": "One key with optional modifiers, 'j', 'shift+g', 'ctrl+d', 'escape', 'enter', 'arrowleft', '?'. A single capital letter ('G') means 'shift+g', as vimkit-react's parser reads it; prefer the explicit 'shift+g'."
     },
     "keys": {
       "type": "string",
@@ -45,15 +45,17 @@
         "alt": { "type": "array", "items": { "$ref": "#/$defs/keys" }, "description": "vimkit 0.2 alternates for the same command." },
         "modes": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Each must be a key of top-level `modes`." },
         "views": { "type": "array", "items": { "type": "string" }, "description": "vimkit 0.2. Absent = every view." },
-        "when": { "enum": ["vim", "always", "plain"], "default": "vim", "description": "vimkit 0.2. Web only in practice; a TUI has no 'vim off' unless the host sets it." },
+        "when": { "enum": ["vim", "always", "plain"], "default": "vim", "description": "vimkit 0.2. vim: live with vim keys on; plain: with them off; always: both. A TUI has no 'vim off' unless the host sets it." },
         "help": { "type": "string", "description": "Which-key and help text." },
         "section": { "type": "string" },
-        "count": { "type": "boolean", "default": false, "description": "Receives the typed count. NOTE: vimkit 0.1 defaulted to true, 0.2 to false; this schema follows 0.2." },
+        "count": { "type": "boolean", "default": false, "description": "Receives the typed count (ctx.count is 1 when none; ctx.counted tells a typed 1 from none). Counts are opt-in: digits start a count only where a counted binding is live. Default false." },
         "confirm": {
           "type": "object", "required": ["prompt"], "additionalProperties": false,
           "properties": { "prompt": { "type": "string" } }
         },
-        "inFields": { "type": "boolean", "default": false, "description": "vimkit 0.2. Live while a text field is focused." }
+        "inFields": { "type": "boolean", "default": false, "description": "vimkit 0.2. Live while a text field is focused." },
+        "late": { "type": "boolean", "default": false, "description": "vimkit 0.3. Web only: runs after other handlers had the key, and not at all if one prevented its default. A TUI has no other handlers, so it is carried and ignored there." },
+        "after": { "type": "boolean", "default": false, "description": "vimkit 0.3. Only for a sequence ('g g'): it may share its first key with a shorter binding ('g'). The first press runs the short one, the second completes the sequence. The conflict checker does not report that prefix." }
       }
     }
   }
