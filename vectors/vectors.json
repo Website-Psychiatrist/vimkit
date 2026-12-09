@@ -1,0 +1,77 @@
+{
+  "$comment": "Conformance vectors v0. Each case runs its steps against `keymap`. A step is {key} or {wait: ms}. `expect` lists the engine state AFTER the step: mode, count, pending (confirm prompt or null), and fired (commands fired BY THIS STEP, with the count they received). Keys are lowercase, space separated chords; 'escape' and 'enter' are names. Sequence timeout is 1000 ms.",
+  "version": 0,
+  "keymap": {
+    "version": 0,
+    "home": "normal",
+    "modes": { "normal": {}, "edit": { "enter": "e", "label": "edit" }, "decide": { "enter": "d" } },
+    "bindings": [
+      { "command": "next",  "keys": "j",   "modes": ["normal"], "help": "next", "count": true },
+      { "command": "new",   "keys": "n",   "modes": ["normal"], "help": "new" },
+      { "command": "first", "keys": "g g", "modes": ["normal"], "help": "first" },
+      { "command": "merge", "keys": "m",   "modes": ["decide"], "help": "merge", "confirm": { "prompt": "Merge?" } }
+    ]
+  },
+  "cases": [
+    { "name": "count is passed once, then cleared",
+      "steps": [
+        { "key": "3", "expect": { "mode": "normal", "count": 3, "pending": null, "fired": [] } },
+        { "key": "j", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [{ "command": "next", "count": 3 }] } },
+        { "key": "j", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [{ "command": "next", "count": 1 }] } }
+      ] },
+    { "name": "a lone zero is not a count, a zero after a digit is",
+      "steps": [
+        { "key": "0", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [] } },
+        { "key": "1", "expect": { "mode": "normal", "count": 1, "pending": null, "fired": [] } },
+        { "key": "0", "expect": { "mode": "normal", "count": 10, "pending": null, "fired": [] } },
+        { "key": "j", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [{ "command": "next", "count": 10 }] } }
+      ] },
+    { "name": "count caps at 999",
+      "steps": [
+        { "key": "9", "expect": { "mode": "normal", "count": 9, "pending": null, "fired": [] } },
+        { "key": "9", "expect": { "mode": "normal", "count": 99, "pending": null, "fired": [] } },
+        { "key": "9", "expect": { "mode": "normal", "count": 999, "pending": null, "fired": [] } },
+        { "key": "9", "expect": { "mode": "normal", "count": 999, "pending": null, "fired": [] } }
+      ] },
+    { "name": "a binding without count ignores and clears the count",
+      "steps": [
+        { "key": "5", "expect": { "mode": "normal", "count": 5, "pending": null, "fired": [] } },
+        { "key": "n", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [{ "command": "new", "count": 1 }] } }
+      ] },
+    { "name": "a sequence fires on its last key",
+      "steps": [
+        { "key": "g", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [] } },
+        { "key": "g", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [{ "command": "first", "count": 1 }] } }
+      ] },
+    { "name": "a sequence is dropped by a key that does not continue it, and by the timeout",
+      "steps": [
+        { "key": "g", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [] } },
+        { "key": "x", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [] } },
+        { "key": "g", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [] } },
+        { "wait": 1500, "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [] } },
+        { "key": "g", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [] } }
+      ] },
+    { "name": "digits mean nothing outside the home mode, and entering a mode clears the count",
+      "steps": [
+        { "key": "7", "expect": { "mode": "normal", "count": 7, "pending": null, "fired": [] } },
+        { "key": "e", "expect": { "mode": "edit", "count": 0, "pending": null, "fired": [] } },
+        { "key": "4", "expect": { "mode": "edit", "count": 0, "pending": null, "fired": [] } },
+        { "key": "escape", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [] } }
+      ] },
+    { "name": "confirm swallows other keys, Enter runs it once, the mode stays",
+      "steps": [
+        { "key": "d", "expect": { "mode": "decide", "count": 0, "pending": null, "fired": [] } },
+        { "key": "m", "expect": { "mode": "decide", "count": 0, "pending": "Merge?", "fired": [] } },
+        { "key": "j", "expect": { "mode": "decide", "count": 0, "pending": "Merge?", "fired": [] } },
+        { "key": "enter", "expect": { "mode": "decide", "count": 0, "pending": null, "fired": [{ "command": "merge", "count": 1 }] } },
+        { "key": "enter", "expect": { "mode": "decide", "count": 0, "pending": null, "fired": [] } }
+      ] },
+    { "name": "Escape cancels a confirm without leaving the mode, a second Escape goes home",
+      "steps": [
+        { "key": "d", "expect": { "mode": "decide", "count": 0, "pending": null, "fired": [] } },
+        { "key": "m", "expect": { "mode": "decide", "count": 0, "pending": "Merge?", "fired": [] } },
+        { "key": "escape", "expect": { "mode": "decide", "count": 0, "pending": null, "fired": [] } },
+        { "key": "escape", "expect": { "mode": "normal", "count": 0, "pending": null, "fired": [] } }
+      ] }
+  ]
+}

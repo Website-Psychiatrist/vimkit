@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Website-Psychiatrist/vimkit/schema/keymap.schema.json",
+  "title": "vimkit keymap (language-neutral, draft v0)",
+  "description": "Data half of a vimkit keymap. Handlers (run) are never in the file: the host binds them by `command`.",
+  "type": "object",
+  "required": ["version", "modes", "bindings"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 0 },
+    "home": { "type": "string", "default": "normal", "description": "Home mode. Must be a key of `modes`." },
+    "views": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "vimkit 0.2. Valid view names; omit when the app has one view." },
+    "modes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enter": { "$ref": "#/$defs/chord", "description": "Chord that enters this mode from the home mode." },
+          "label": { "type": "string", "description": "Chip and help title; defaults to the mode name." }
+        }
+      }
+    },
+    "bindings": { "type": "array", "items": { "$ref": "#/$defs/binding" } }
+  },
+  "$defs": {
+    "chord": {
+      "type": "string",
+      "pattern": "^(?:(?:ctrl|alt|shift|meta)\\+)*[^\\s+]+$|^(?:(?:ctrl|alt|shift|meta)\\+)*\\+$",
+      "description": "One key with optional modifiers, lowercase: 'j', 'shift+g', 'ctrl+d', 'escape', 'enter', 'arrowleft', '?'. Letter case is not significant ('J' == 'j'); use shift+ for shifted letters."
+    },
+    "keys": {
+      "type": "string",
+      "pattern": "^\\S+( \\S+)*$",
+      "description": "A chord or a sequence of chords separated by single spaces: 'g g'. Each step must also match `chord`."
+    },
+    "binding": {
+      "type": "object",
+      "required": ["command", "keys", "modes", "help"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string", "minLength": 1, "description": "Id the host binds a handler to. Unique per keymap unless bindings share a handler on purpose. Replaces TS `run`." },
+        "keys": { "$ref": "#/$defs/keys" },
+        "alt": { "type": "array", "items": { "$ref": "#/$defs/keys" }, "description": "vimkit 0.2 alternates for the same command." },
+        "modes": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Each must be a key of top-level `modes`." },
+        "views": { "type": "array", "items": { "type": "string" }, "description": "vimkit 0.2. Absent = every view." },
+        "when": { "enum": ["vim", "always", "plain"], "default": "vim", "description": "vimkit 0.2. Web only in practice; a TUI has no 'vim off' unless the host sets it." },
+        "help": { "type": "string", "description": "Which-key and help text." },
+        "section": { "type": "string" },
+        "count": { "type": "boolean", "default": false, "description": "Receives the typed count. NOTE: vimkit 0.1 defaulted to true, 0.2 to false; this schema follows 0.2." },
+        "confirm": {
+          "type": "object", "required": ["prompt"], "additionalProperties": false,
+          "properties": { "prompt": { "type": "string" } }
+        },
+        "inFields": { "type": "boolean", "default": false, "description": "vimkit 0.2. Live while a text field is focused." }
+      }
+    }
+  }
+}
