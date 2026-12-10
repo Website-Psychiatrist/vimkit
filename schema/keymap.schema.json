@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Website-Psychiatrist/vimkit/schema/keymap.schema.json",
+  "$id": "https://github.com/near-orbit/vimkit/schema/keymap.schema.json",
   "title": "vimkit keymap (language-neutral, tracks vimkit-react 0.3)",
   "description": "Data half of a vimkit keymap. Handlers (run) are never in the file: the host binds them by `command`.",
   "type": "object",

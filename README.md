@@ -6,8 +6,8 @@ vimkit gives an app modal, vim-style keys: modes, counts, sequences, a confirm s
 
 | Repo | For |
 |---|---|
-| [vimkit-react](https://github.com/Website-Psychiatrist/vimkit-react) | React apps, on TanStack Hotkeys |
-| [vimkit-bubbletea](https://github.com/Website-Psychiatrist/vimkit-bubbletea) | Go terminal apps, on Bubble Tea |
+| [vimkit-react](https://github.com/near-orbit/vimkit-react) | React apps, on TanStack Hotkeys |
+| [vimkit-bubbletea](https://github.com/near-orbit/vimkit-bubbletea) | Go terminal apps, on Bubble Tea |
 
 ## What is here
 
